@@ -1,4 +1,5 @@
 "use client";
+
 import { motion } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
@@ -8,6 +9,7 @@ import { projects } from "../constants";
 import { fadeIn, textVariant } from "../utils/motion";
 import { SectionWrapper } from "./HigherOrderComponents";
 
+// Props को optional (?) बनाकर सुरक्षित किया गया है
 type ProjectCardProps = {
   index: number;
   name: string;
@@ -15,18 +17,18 @@ type ProjectCardProps = {
   tags?: {
     name: string;
     color: string;
-  }[]; // Make tags optional with ?
+  }[];
   image: string;
   source_code_link?: string;
-  deploy_link: string;
-  platform: "Netlify" | "Vercel" | "Figma" | "Wordpress" | "Web";
+  deploy_link?: string;
+  platform?: "Netlify" | "Vercel" | "Figma" | "Wordpress" | "Web" | string;
 };
 
 const ProjectCard = ({
   index,
   name,
   description,
-  tags = [], // Provide default empty array
+  tags = [],
   image,
   source_code_link,
   deploy_link,
@@ -67,29 +69,32 @@ const ProjectCard = ({
                 />
               </Link>
             )}
-            <Link
-              href={deploy_link}
-              target="_blank"
-              className="black-gradient w-10 h-10 ml-2 rounded-full flex justify-center items-center cursor-pointer"
-            >
-              <Image
-                src={
-                  platform === "Netlify"
-                    ? "/tech/netlify.webp"
-                    : platform === "Vercel"
-                    ? "/tech/vercel.svg"
-                    : platform === "Wordpress"
-                    ? "/tech/wordpress.webp"
-                    : platform === "Web"
-                    ? "/tech/reactjs.webp"
-                    : "/tech/figma.webp"
-                }
-                width={24}
-                height={24}
-                alt="source code"
-                className="object-contain"
-              />
-            </Link>
+            
+            {deploy_link && (
+              <Link
+                href={deploy_link}
+                target="_blank"
+                className="black-gradient w-10 h-10 ml-2 rounded-full flex justify-center items-center cursor-pointer"
+              >
+                <Image
+                  src={
+                    platform === "Netlify"
+                      ? "/tech/netlify.webp"
+                      : platform === "Vercel"
+                      ? "/tech/vercel.svg"
+                      : platform === "Wordpress"
+                      ? "/tech/wordpress.webp"
+                      : platform === "Web"
+                      ? "/tech/reactjs.webp"
+                      : "/tech/figma.webp"
+                  }
+                  width={24}
+                  height={24}
+                  alt="live demo"
+                  className="object-contain"
+                />
+              </Link>
+            )}
           </div>
         </div>
 
@@ -118,32 +123,12 @@ const ProjectCard = ({
 };
 
 const Works = () => {
-  // Add validation to check if projects exists and is an array
+  // डेटा मौजूद न होने पर लोडिंग स्टेट दिखाना सुरक्षित रहता है
   if (!projects || !Array.isArray(projects)) {
     return (
-      <>
-        <motion.div variants={textVariant()}>
-          <p className="sectionSubText">My work</p>
-          <h2 className="sectionHeadText">Projects.</h2>
-        </motion.div>
-
-        <div className="w-full flex">
-          <motion.p
-            variants={fadeIn("", "", 0.1, 1)}
-            className="mt-3 text-secondary text-[17px] max-w-3xl leading-[30px]"
-          >
-            Following projects showcases my skills and experience through
-            real-world examples of my work. Each project is briefly described
-            with links to code repositories and live demos in it. It reflects my
-            ability to solve complex problems, work with different technologies,
-            and manage projects effectively.
-          </motion.p>
-        </div>
-
-        <div className="mt-20 flex flex-wrap gap-7">
-          <p className="text-secondary">Loading projects...</p>
-        </div>
-      </>
+      <div className="mt-20 flex flex-wrap gap-7">
+        <p className="text-secondary">Loading projects...</p>
+      </div>
     );
   }
 
@@ -161,14 +146,12 @@ const Works = () => {
         >
           Following projects showcases my skills and experience through
           real-world examples of my work. Each project is briefly described with
-          links to code repositories and live demos in it. It reflects my
-          ability to solve complex problems, work with different technologies,
-          and manage projects effectively.
+          links to code repositories and live demos in it.
         </motion.p>
       </div>
 
       <div className="mt-20 flex flex-wrap gap-7">
-        {projects.map((project, index) => (
+        {projects.map((project: any, index: number) => (
           <ProjectCard key={`project-${index}`} index={index} {...project} />
         ))}
       </div>
